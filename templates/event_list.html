@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form action="" method="get">
+    <select name="filter" id="">
+        <option value="">All</option>
+        <option value="day" {% if request.GET.filter == "day" %}selected{% endif %}>Today</option>
+        <option value="week" {% if request.GET.filter == "week" %}selected{% endif %}>This week</option>
+        <option value="month" {% if request.GET.filter == "month" %}selected{% endif %}>This month</option>
+    </select>
+    <button type="submit" class="badge bg-secondary">Filter</button>
+</form>
+
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+
+    {% for event in events %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ event.title }}</h5>
+                <p class="card-text">{{ event.date }}</p>
+
+
+                <div class="d-flex gap-2 align-items-center mt-2">
+
+                    {% if event.reminder_time %}
+                    <a href="{% url 'set-reminder' event.pk %}" class="btn btn-success">
+                        Edit Reminder
+                    </a>
+                    {% else %}
+                    <a href="{% url 'set-reminder' event.pk %}" class="btn btn-primary">
+                        Set Reminder
+                    </a>
+                    {% endif %}
+
+                    <form action="{% url 'delete-event' event.pk %}" method="post" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+
+                {% if event.is_attended %}
+                <form action="{% url 'mark-noattend' event.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger mt-2">Not Attended</button>
+                </form>
+                {% else %}
+                <form action="{% url 'mark-attend' event.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success mt-2">Attended</button>
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="card-text">
+                    <a href="{% url 'event-create' %}" class="btn btn-primary">Add New events</a>
+                </p>
+
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+{% endblock content %}
